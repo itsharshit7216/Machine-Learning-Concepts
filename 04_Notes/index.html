@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine Learning — Field Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f5f3ec;
+    --bg-alt: #ebe8dd;
+    --card: #ffffff;
+    --ink: #202b26;
+    --ink-soft: #4b5a52;
+    --line: #d9d4c4;
+    --forest: #3f6c51;
+    --forest-deep: #2a4a38;
+    --amber: #b8863b;
+    --amber-soft: #e8d9bd;
+    --radius: 3px;
+    --maxw: 760px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--bg), var(--bg)) ,
+      repeating-linear-gradient(to bottom, transparent 0 39px, var(--line) 39px 40px);
+    background-blend-mode: normal;
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a{ color: var(--forest-deep); }
+
+  /* ---------- Layout shell ---------- */
+  .shell{
+    display:grid;
+    grid-template-columns: 250px minmax(0,1fr);
+    max-width: 1180px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 40px 20px 40px 32px;
+    border-right: 1px solid var(--line);
+  }
+  .brand{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    letter-spacing: -0.02px;
+    margin: 0 0 2px;
+  }
+  .brand em{
+    font-style: normal;
+    color: var(--forest);
+  }
+  .brand-sub{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+  }
+
+  nav.toc{ list-style: none; margin:0; padding:0; }
+  nav.toc li{ margin: 0; }
+  nav.toc a{
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    padding: 6px 8px 6px 4px;
+    border-left: 2px solid transparent;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  nav.toc a .tab-num{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--amber);
+    flex-shrink: 0;
+    width: 22px;
+  }
+  nav.toc a:hover{ color: var(--ink); background: var(--bg-alt); }
+  nav.toc a.active{
+    color: var(--forest-deep);
+    border-left-color: var(--forest);
+    background: var(--bg-alt);
+    font-weight: 600;
+  }
+
+  .sidebar-foot{
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  /* ---------- Main ---------- */
+  main{ padding: 56px 44px 120px; max-width: var(--maxw); }
+
+  header.hero{
+    margin-bottom: 56px;
+  }
+  header.hero .kicker{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--forest);
+    margin: 0 0 14px;
+  }
+  header.hero h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(2.1rem, 4.4vw, 3rem);
+    line-height: 1.06;
+    margin: 0 0 18px;
+    max-width: 12ch;
+  }
+  header.hero p{
+    max-width: 46ch;
+    color: var(--ink-soft);
+    font-size: 1.02rem;
+  }
+
+  section.note{
+    position: relative;
+    padding: 8px 0 8px 26px;
+    margin-bottom: 58px;
+    scroll-margin-top: 24px;
+    border-left: 1px solid var(--line);
+  }
+  section.note::before{
+    content: attr(data-tab);
+    position: absolute;
+    left: -1px;
+    top: 0;
+    transform: translateX(-50%);
+    background: var(--forest);
+    color: #fdfcf8;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    padding: 3px 7px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  h2.note-title{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.55rem;
+    margin: 18px 0 8px;
+    color: var(--ink);
+  }
+  h3.sub{
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    margin: 22px 0 8px;
+    color: var(--forest-deep);
+  }
+  p{ margin: 10px 0; }
+  ul, ol{ margin: 8px 0; padding-left: 22px; }
+  li{ margin: 3px 0; }
+
+  .lede{ color: var(--ink-soft); font-size: 0.98rem; }
+
+  /* formula / code style block */
+  .formula{
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--amber);
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 0.92rem;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  .formula .desc{
+    display:block;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  /* two column grid for compare cards */
+  .pair{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  @media (max-width: 640px){ .pair{ grid-template-columns: 1fr; } }
+  .card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .card h4{
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--forest-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+  .card ul{ padding-left: 18px; }
+
+  /* pipeline flow */
+  .flow{
+    display:flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    margin: 20px 0;
+  }
+  .flow .step{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 9px 14px;
+    font-size: 0.85rem;
+    font-family: 'IBM Plex Mono', monospace;
+    white-space: nowrap;
+  }
+  .flow .arrow{
+    color: var(--amber);
+    padding: 0 8px;
+    font-size: 1rem;
+  }
+
+  /* table */
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.88rem;
+    background: var(--card);
+  }
+  th, td{
+    border: 1px solid var(--line);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  th{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--bg-alt);
+    color: var(--ink-soft);
+  }
+
+  /* confusion matrix */
+  .cm-wrap{ display:flex; gap: 24px; align-items:flex-start; flex-wrap: wrap; margin: 18px 0; }
+  .cm{
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+  }
+  .cm th, .cm td{
+    border: 1px solid var(--line);
+    padding: 14px 18px;
+    text-align: center;
+  }
+  .cm td.tp{ background: var(--forest); color:#fdfcf8; }
+  .cm td.tn{ background: #e4ede7; }
+  .cm td.fp{ background: var(--amber-soft); }
+  .cm td.fn{ background: var(--amber-soft); }
+  .cm-legend{ font-size: 0.85rem; color: var(--ink-soft); max-width: 30ch; }
+  .cm-legend .dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+
+  /* bias variance bars */
+  .bv-row{ display:flex; align-items:center; gap: 10px; margin: 6px 0; font-size: 0.85rem; }
+  .bv-label{ width: 110px; font-family:'IBM Plex Mono', monospace; font-size: 0.75rem; }
+  .bv-bar{ flex:1; height: 10px; background: var(--bg-alt); border-radius: 6px; overflow:hidden; }
+  .bv-fill{ height: 100%; background: var(--forest); }
+
+  /* SVM margin diagram */
+  .svm-diagram{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin: 16px 0;
+  }
+
+  /* naive bayes prob chips */
+  .prob-chip{
+    display:inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+    border-radius: 12px;
+    margin: 2px 4px 2px 0;
+  }
+
+  .callout{
+    background: var(--amber-soft);
+    border-left: 3px solid var(--amber);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    margin: 14px 0;
+  }
+
+  /* k-means cluster diagram */
+  .kmeans-diagram{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin: 16px 0;
+  }
+
+  footer.page-end{
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--line);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  /* mobile: collapse sidebar into top bar */
+  .mobile-toggle{ display:none; }
+  @media (max-width: 900px){
+    .shell{ grid-template-columns: 1fr; }
+    .sidebar{
+      position: relative;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 20px 24px;
+    }
+    nav.toc{ display:none; }
+    nav.toc.open{ display:block; margin-top: 14px; }
+    .mobile-toggle{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      background: var(--forest);
+      color:#fdfcf8;
+      border:none;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      font-family:'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      cursor:pointer;
+    }
+    main{ padding: 40px 22px 100px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="sidebar">
+    <p class="brand"><em>ML</em> Field Notes</p>
+    <p class="brand-sub">18 entries · study reference</p>
+    <button class="mobile-toggle" onclick="document.querySelector('nav.toc').classList.toggle('open')">☰ Contents</button>
+    <ul class="toc" style="list-style:none; padding:0;" id="toc"></ul>
+    <div class="sidebar-foot">
+      Compiled notes on supervised &amp; unsupervised learning, evaluation metrics, and core algorithms.
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <p class="kicker">Notebook · Machine Learning</p>
+      <h1>Patterns learned from data, not written as rules.</h1>
+      <p>A working reference covering the supervised/unsupervised split, the standard ML pipeline, error metrics, and the core algorithms — Linear &amp; Logistic Regression, Decision Trees, Random Forest, KNN, SVM, Naive Bayes, K-Means, and Ensemble Learning — plus overfitting and the bias–variance tradeoff.</p>
+    </header>
+
+    <section class="note" id="s01" data-tab="01" data-title="What is ML?">
+      <h2 class="note-title">What is Machine Learning?</h2>
+      <p>Machine Learning (ML) is a branch of Artificial Intelligence where a computer learns patterns from data instead of being explicitly programmed.</p>
+      <p class="lede">Instead of hand-writing a rule like:</p>
+      <div class="formula">IF Salary &gt; 50,000 → Loan = Approved</div>
+      <p>…we hand the machine data, and it learns that relationship on its own.</p>
+    </section>
+
+    <section class="note" id="s02" data-tab="02" data-title="Types of ML">
+      <h2 class="note-title">Types of Machine Learning</h2>
+      <p>ML splits into two main categories, depending on whether the training data comes with answers attached.</p>
+      <div class="pair">
+        <div class="card">
+          <h4>Supervised</h4>
+          <p class="lede">Inputs (X) paired with correct outputs (Y). The model learns the mapping between them.</p>
+          <ul>
+            <li>House price prediction</li>
+            <li>Spam email detection</li>
+            <li>Disease prediction</li>
+            <li>Student marks prediction</li>
+          </ul>
+          <p class="lede"><strong>Goal:</strong> predict the correct output for unseen data.</p>
+          <p class="lede"><strong>Algorithms:</strong> Linear Regression, Logistic Regression, Decision Tree, Random Forest, KNN, SVM, Naive Bayes.</p>
+        </div>
+        <div class="card">
+          <h4>Unsupervised</h4>
+          <p class="lede">Only input data — no labels. The model looks for hidden structure on its own.</p>
+          <ul>
+            <li>Customer segmentation</li>
+            <li>Fraud pattern discovery</li>
+            <li>Recommendation systems</li>
+          </ul>
+          <p class="lede"><strong>Algorithms:</strong> K-Means, DBSCAN, Hierarchical Clustering.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="note" id="s03" data-tab="03" data-title="ML Pipeline">
+      <h2 class="note-title">The ML Pipeline</h2>
+      <p>Nearly every supervised ML project follows the same sequence — only the model in the middle changes.</p>
+      <div class="flow">
+        <span class="step">Collect Data</span><span class="arrow">→</span>
+        <span class="step">Clean Data</span><span class="arrow">→</span>
+        <span class="step">EDA</span><span class="arrow">→</span>
+        <span class="step">Feature Eng.</span><span class="arrow">→</span>
+        <span class="step">Train/Test Split</span><span class="arrow">→</span>
+        <span class="step">Choose Model</span><span class="arrow">→</span>
+        <span class="step">Train</span><span class="arrow">→</span>
+        <span class="step">Predict</span><span class="arrow">→</span>
+        <span class="step">Evaluate</span><span class="arrow">→</span>
+        <span class="step">Improve</span>
+      </div>
+      <p class="callout">Only the model changes — Linear Regression, Decision Tree, Random Forest, etc. Everything else in the pipeline stays nearly the same.</p>
+    </section>
+
+    <section class="note" id="s04" data-tab="04" data-title="Train-Test Split">
+      <h2 class="note-title">Train–Test Split</h2>
+      <p>The dataset is divided into two parts so we can measure performance on data the model hasn't seen.</p>
+      <div class="pair">
+        <div class="card">
+          <h4>Training Data</h4>
+          <p class="lede">Used to train the model. Usually 70–80% of the data.</p>
+        </div>
+        <div class="card">
+          <h4>Testing Data</h4>
+          <p class="lede">Used to evaluate performance on unseen data. Usually 20–30%.</p>
+        </div>
+      </div>
+      <div class="formula">1000 samples → 800 training / 200 testing</div>
+    </section>
+
+    <section class="note" id="s05" data-tab="05" data-title="Regression vs Classification">
+      <h2 class="note-title">Regression vs Classification</h2>
+      <div class="pair">
+        <div class="card">
+          <h4>Regression</h4>
+          <p class="lede">Output is a continuous value.</p>
+          <ul><li>House price</li><li>Temperature</li><li>Stock price</li></ul>
+          <p class="lede"><strong>Algorithm:</strong> Linear Regression</p>
+        </div>
+        <div class="card">
+          <h4>Classification</h4>
+          <p class="lede">Output belongs to a category.</p>
+          <ul><li>Spam / Not spam</li><li>Cancer / No cancer</li><li>Pass / Fail</li></ul>
+          <p class="lede"><strong>Algorithms:</strong> Logistic Regression, Decision Tree, Random Forest, KNN, SVM, Naive Bayes</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="note" id="s06" data-tab="06" data-title="Linear Regression">
+      <h2 class="note-title">Linear Regression</h2>
+      <p>A supervised algorithm for predicting continuous values. It finds the best-fit straight line between input and output.</p>
+      <div class="formula">
+        y = mx + c
+        <span class="desc">y → predicted value · m → slope · x → input feature · c → intercept</span>
+      </div>
+      <div class="flow">
+        <span class="step">Area of House</span><span class="arrow">→</span>
+        <span class="step">Linear Regression</span><span class="arrow">→</span>
+        <span class="step">Predicted Price</span>
+      </div>
+    </section>
+
+    <section class="note" id="s07" data-tab="07" data-title="Error Metrics">
+      <h2 class="note-title">Error Metrics (Regression)</h2>
+      <p>After prediction, we measure how wrong the model is. Error = Actual − Predicted.</p>
+
+      <h3 class="sub">Mean Absolute Error (MAE)</h3>
+      <div class="formula">MAE = (1/n) · Σ |y − ŷ|</div>
+      <div class="pair">
+        <div class="card"><h4>Pros</h4><ul><li>Easy to understand</li><li>Less affected by outliers</li></ul></div>
+        <div class="card"><h4>Cons</h4><ul><li>Doesn't penalize large errors much</li></ul></div>
+      </div>
+
+      <h3 class="sub">Mean Squared Error (MSE)</h3>
+      <div class="formula">MSE = (1/n) · Σ (y − ŷ)²</div>
+      <div class="pair">
+        <div class="card"><h4>Pros</h4><ul><li>Penalizes large mistakes</li></ul></div>
+        <div class="card"><h4>Cons</h4><ul><li>Unit becomes squared</li><li>Sensitive to outliers</li></ul></div>
+      </div>
+
+      <h3 class="sub">Root Mean Squared Error (RMSE)</h3>
+      <div class="formula">RMSE = √MSE</div>
+      <div class="pair">
+        <div class="card"><h4>Pros</h4><ul><li>Same unit as target variable</li><li>Easier to interpret</li></ul></div>
+        <div class="card"><h4>Cons</h4><ul><li>Still sensitive to outliers</li></ul></div>
+      </div>
+    </section>
+
+    <section class="note" id="s08" data-tab="08" data-title="Logistic Regression">
+      <h2 class="note-title">Logistic Regression</h2>
+      <p>Despite the name, this is used for <strong>classification</strong>, not regression. It predicts the probability that an input belongs to a class, using the sigmoid function.</p>
+      <div class="formula">
+        P = 1 / (1 + e^−z)
+        <span class="desc">Output is squeezed into the range 0 → 1</span>
+      </div>
+      <div class="flow">
+        <span class="step">Probability = 0.92</span><span class="arrow">→</span>
+        <span class="step">Cancer</span>
+      </div>
+    </section>
+
+    <section class="note" id="s09" data-tab="09" data-title="Confusion Matrix">
+      <h2 class="note-title">Confusion Matrix &amp; Classification Metrics</h2>
+      <p>A confusion matrix compares predicted values against actual values.</p>
+
+      <div class="cm-wrap">
+        <table class="cm">
+          <tr><th></th><th>Predicted Pos.</th><th>Predicted Neg.</th></tr>
+          <tr><th>Actual Pos.</th><td class="tp">TP</td><td class="fn">FN</td></tr>
+          <tr><th>Actual Neg.</th><td class="fp">FP</td><td class="tn">TN</td></tr>
+        </table>
+        <div class="cm-legend">
+          <p><strong>FP</strong> — Type-I error. e.g. a healthy person predicted sick.</p>
+          <p><strong>FN</strong> — Type-II error. e.g. a cancer patient predicted healthy.</p>
+        </div>
+      </div>
+
+      <h3 class="sub">Accuracy</h3>
+      <div class="formula">Accuracy = (TP + TN) / (TP + TN + FP + FN)</div>
+      <p class="lede">Best when classes are balanced.</p>
+
+      <h3 class="sub">Precision</h3>
+      <div class="formula">Precision = TP / (TP + FP)</div>
+      <p class="lede">Of everything predicted positive, how many actually were? Matters most when false positives are costly — e.g. spam detection.</p>
+
+      <h3 class="sub">Recall</h3>
+      <div class="formula">Recall = TP / (TP + FN)</div>
+      <p class="lede">Of all actual positives, how many did we catch? Critical in medical diagnosis — missing a disease can be dangerous.</p>
+
+      <h3 class="sub">F1 Score</h3>
+      <div class="formula">F1 = 2 · (Precision · Recall) / (Precision + Recall)</div>
+      <p class="lede">Harmonic mean of precision and recall — used when both matter equally.</p>
+    </section>
+
+    <section class="note" id="s10" data-tab="10" data-title="Decision Tree">
+      <h2 class="note-title">Decision Tree</h2>
+      <p>A supervised algorithm that predicts by asking a series of questions.</p>
+      <div class="flow">
+        <span class="step">Age &gt; 18?</span><span class="arrow">→</span>
+        <span class="step">Income &gt; 50K?</span><span class="arrow">→</span>
+        <span class="step">Loan Approved</span>
+      </div>
+
+      <h3 class="sub">Parts of a tree</h3>
+      <ul>
+        <li><strong>Root node</strong> — the first, most important split.</li>
+        <li><strong>Decision node</strong> — intermediate questions.</li>
+        <li><strong>Leaf node</strong> — the final prediction, no further splitting.</li>
+      </ul>
+
+      <h3 class="sub">Entropy</h3>
+      <div class="formula">
+        Entropy(S) = −Σ pᵢ · log₂(pᵢ)
+        <span class="desc">0 → pure · 1 → completely mixed. Lower is better.</span>
+      </div>
+
+      <h3 class="sub">Information Gain</h3>
+      <p>Tells us how much uncertainty decreases after a split.</p>
+      <div class="formula">Information Gain = Entropy(Parent) − Weighted Entropy(Children)</div>
+      <p class="lede">The split with the highest information gain is chosen next.</p>
+
+      <h3 class="sub">Gini Index</h3>
+      <div class="formula">Gini = 1 − Σ pᵢ²</div>
+      <p class="lede">Trees typically split using either Gini Index or Entropy.</p>
+
+      <h3 class="sub">Algorithm, step by step</h3>
+      <div class="flow">
+        <span class="step">Calc. Entropy</span><span class="arrow">→</span>
+        <span class="step">Calc. Info Gain</span><span class="arrow">→</span>
+        <span class="step">Pick Best Split</span><span class="arrow">→</span>
+        <span class="step">Create Root</span><span class="arrow">→</span>
+        <span class="step">Repeat per Branch</span><span class="arrow">→</span>
+        <span class="step">Stop when Pure</span>
+      </div>
+
+      <div class="callout">Limitation: a single tree can memorize training data, causing overfitting. Fix: Random Forest.</div>
+    </section>
+
+    <section class="note" id="s11" data-tab="11" data-title="Random Forest">
+      <h2 class="note-title">Random Forest</h2>
+      <p>An ensemble method that combines many Decision Trees, each trained on a different random sample of the data.</p>
+      <div class="pair">
+        <div class="card">
+          <h4>Classification</h4>
+          <p class="lede">Final prediction by majority vote across trees.</p>
+        </div>
+        <div class="card">
+          <h4>Regression</h4>
+          <p class="lede">Final prediction by averaging across trees.</p>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="card"><h4>Advantages</h4><ul><li>Higher accuracy</li><li>Less overfitting</li><li>More robust</li></ul></div>
+        <div class="card"><h4>Disadvantages</h4><ul><li>Slower</li><li>Harder to interpret</li></ul></div>
+      </div>
+    </section>
+
+    <section class="note" id="s12" data-tab="12" data-title="KNN">
+      <h2 class="note-title">K-Nearest Neighbors (KNN)</h2>
+      <p>Predicts based on the nearest data points — usually measured with Euclidean distance.</p>
+      <div class="formula">Distance = √[(x₂ − x₁)² + (y₂ − y₁)²]</div>
+      <div class="flow">
+        <span class="step">New Student</span><span class="arrow">→</span>
+        <span class="step">Find 5 Nearest</span><span class="arrow">→</span>
+        <span class="step">Majority Class</span><span class="arrow">→</span>
+        <span class="step">Prediction</span>
+      </div>
+      <h3 class="sub">Choosing K</h3>
+      <div class="pair">
+        <div class="card"><h4>Small K</h4><p class="lede">Sensitive to noise.</p></div>
+        <div class="card"><h4>Large K</h4><p class="lede">Smoother predictions, may ignore local patterns.</p></div>
+      </div>
+    </section>
+
+    <section class="note" id="s13" data-tab="13" data-title="SVM">
+      <h2 class="note-title">Support Vector Machine (SVM)</h2>
+      <p>A supervised algorithm that finds the best boundary (a <strong>hyperplane</strong>) separating classes — "best" meaning the one with the widest possible margin to the nearest points of each class.</p>
+
+      <div class="svm-diagram">
+        <svg viewBox="0 0 400 200" width="100%" height="180" xmlns="http://www.w3.org/2000/svg">
+          <line x1="40" y1="160" x2="360" y2="40" stroke="#3f6c51" stroke-width="2"/>
+          <line x1="20" y1="150" x2="340" y2="30" stroke="#b8863b" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="60" y1="170" x2="380" y2="50" stroke="#b8863b" stroke-width="1" stroke-dasharray="4 4"/>
+          <circle cx="90" cy="120" r="6" fill="#3f6c51"/>
+          <circle cx="130" cy="150" r="6" fill="#3f6c51"/>
+          <circle cx="160" cy="100" r="6" fill="#3f6c51"/>
+          <circle cx="70" cy="90" r="6" fill="#3f6c51"/>
+          <circle cx="230" cy="90" r="6" fill="#b8863b"/>
+          <circle cx="270" cy="60" r="6" fill="#b8863b"/>
+          <circle cx="300" cy="110" r="6" fill="#b8863b"/>
+          <circle cx="320" cy="70" r="6" fill="#b8863b"/>
+        </svg>
+      </div>
+
+      <h3 class="sub">Key terms</h3>
+      <ul>
+        <li><strong>Hyperplane</strong> — the decision boundary separating classes.</li>
+        <li><strong>Margin</strong> — the gap between the hyperplane and the nearest points of each class. SVM maximizes this.</li>
+        <li><strong>Support vectors</strong> — the closest data points to the hyperplane; they alone determine its position.</li>
+      </ul>
+
+      <h3 class="sub">Kernel trick</h3>
+      <p class="lede">When data isn't linearly separable in its original space, a kernel function projects it into a higher dimension where a straight hyperplane can separate it.</p>
+      <div class="formula">
+        Kernels: Linear · Polynomial · RBF (Gaussian)
+        <span class="desc">RBF is the most common default for non-linear boundaries</span>
+      </div>
+
+      <div class="pair">
+        <div class="card"><h4>Advantages</h4><ul><li>Effective in high-dimensional spaces</li><li>Robust against overfitting, especially with a clear margin</li></ul></div>
+        <div class="card"><h4>Disadvantages</h4><ul><li>Slower to train on large datasets</li><li>Less interpretable, sensitive to kernel/parameter choice</li></ul></div>
+      </div>
+    </section>
+
+    <section class="note" id="s14" data-tab="14" data-title="Naive Bayes">
+      <h2 class="note-title">Naive Bayes</h2>
+      <p>A probabilistic classifier built on Bayes' Theorem. It's called "naive" because it assumes every feature is independent of the others — rarely true in practice, but the model still performs surprisingly well.</p>
+
+      <div class="formula">
+        P(Class | Features) = [P(Features | Class) · P(Class)] / P(Features)
+        <span class="desc">Posterior = (Likelihood · Prior) / Evidence</span>
+      </div>
+
+      <h3 class="sub">Worked intuition — spam detection</h3>
+      <p class="lede">For an email containing the words "free" and "offer", the model compares:</p>
+      <p>
+        <span class="prob-chip">P(Spam) · P("free"|Spam) · P("offer"|Spam)</span>
+        <span class="prob-chip">P(Not Spam) · P("free"|Not Spam) · P("offer"|Not Spam)</span>
+      </p>
+      <p class="lede">Whichever product is larger decides the predicted class.</p>
+
+      <div class="flow">
+        <span class="step">Email Text</span><span class="arrow">→</span>
+        <span class="step">Word Probabilities</span><span class="arrow">→</span>
+        <span class="step">Compare Classes</span><span class="arrow">→</span>
+        <span class="step">Spam / Not Spam</span>
+      </div>
+
+      <h3 class="sub">Common variants</h3>
+      <div class="pair">
+        <div class="card"><h4>Gaussian NB</h4><p class="lede">For continuous features, assumed normally distributed.</p></div>
+        <div class="card"><h4>Multinomial NB</h4><p class="lede">For discrete counts — classic choice for text/spam classification.</p></div>
+      </div>
+
+      <div class="pair">
+        <div class="card"><h4>Advantages</h4><ul><li>Fast to train and predict</li><li>Works well with high-dimensional data (e.g. text)</li><li>Needs relatively little training data</li></ul></div>
+        <div class="card"><h4>Disadvantages</h4><ul><li>Independence assumption is rarely realistic</li><li>Can be outperformed by models that capture feature interactions</li></ul></div>
+      </div>
+    </section>
+
+    <section class="note" id="s15" data-tab="15" data-title="K-Means Clustering">
+      <h2 class="note-title">K-Means Clustering</h2>
+      <p>An <strong>unsupervised</strong> algorithm — no labels involved. It groups data points into <strong>K</strong> clusters based purely on similarity (distance), so points inside the same cluster are close together and different clusters are far apart.</p>
+
+      <div class="kmeans-diagram">
+        <svg viewBox="0 0 400 200" width="100%" height="180" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="70" cy="70" r="5" fill="#3f6c51"/>
+          <circle cx="95" cy="55" r="5" fill="#3f6c51"/>
+          <circle cx="60" cy="100" r="5" fill="#3f6c51"/>
+          <circle cx="100" cy="95" r="5" fill="#3f6c51"/>
+          <circle cx="82" cy="78" r="7" fill="none" stroke="#3f6c51" stroke-width="2"/>
+          <circle cx="220" cy="60" r="5" fill="#b8863b"/>
+          <circle cx="250" cy="45" r="5" fill="#b8863b"/>
+          <circle cx="235" cy="90" r="5" fill="#b8863b"/>
+          <circle cx="260" cy="75" r="5" fill="#b8863b"/>
+          <circle cx="241" cy="67" r="7" fill="none" stroke="#b8863b" stroke-width="2"/>
+          <circle cx="180" cy="150" r="5" fill="#7a8c84"/>
+          <circle cx="210" cy="165" r="5" fill="#7a8c84"/>
+          <circle cx="195" cy="130" r="5" fill="#7a8c84"/>
+          <circle cx="225" cy="140" r="5" fill="#7a8c84"/>
+          <circle cx="202" cy="146" r="7" fill="none" stroke="#7a8c84" stroke-width="2"/>
+        </svg>
+        <p class="lede" style="margin-top:8px; font-size:0.8rem;">Rings mark the three cluster centroids; points are assigned to whichever centroid is nearest.</p>
+      </div>
+
+      <h3 class="sub">Key terms</h3>
+      <ul>
+        <li><strong>K</strong> — the number of clusters to form, chosen upfront.</li>
+        <li><strong>Centroid</strong> — the mean position of all points currently assigned to a cluster.</li>
+        <li><strong>Inertia (WCSS)</strong> — within-cluster sum of squares; how tightly packed each cluster is. Lower is better.</li>
+      </ul>
+
+      <div class="formula">
+        Distance(point, centroid) = √Σ (xᵢ − cᵢ)²
+        <span class="desc">Same Euclidean distance idea used in KNN, applied here to centroids instead of neighbors</span>
+      </div>
+
+      <h3 class="sub">Algorithm, step by step</h3>
+      <div class="flow">
+        <span class="step">Pick K</span><span class="arrow">→</span>
+        <span class="step">Init. Centroids</span><span class="arrow">→</span>
+        <span class="step">Assign Points</span><span class="arrow">→</span>
+        <span class="step">Recompute Centroids</span><span class="arrow">→</span>
+        <span class="step">Repeat until Stable</span>
+      </div>
+      <p class="lede">Steps 3 and 4 repeat until centroids stop moving (convergence) or a maximum number of iterations is reached.</p>
+
+      <h3 class="sub">Choosing K — the Elbow Method</h3>
+      <p class="lede">Plot inertia against different values of K. Inertia keeps dropping as K increases, but the rate of improvement slows sharply at some point — the "elbow" — which is a good candidate for K.</p>
+
+      <div class="pair">
+        <div class="card"><h4>Advantages</h4><ul><li>Simple and fast on large datasets</li><li>Easy to interpret and implement</li></ul></div>
+        <div class="card"><h4>Disadvantages</h4><ul><li>Must choose K in advance</li><li>Sensitive to initial centroid placement</li><li>Assumes roughly round, similarly-sized clusters</li><li>Sensitive to outliers</li></ul></div>
+      </div>
+
+      <div class="callout">K-Means is the go-to baseline for clustering. When clusters aren't round or K isn't obvious, DBSCAN or Hierarchical Clustering are the usual next options.</div>
+    </section>
+
+    <section class="note" id="s16" data-tab="16" data-title="Fit & Bias-Variance">
+      <h2 class="note-title">Overfitting, Underfitting &amp; Bias–Variance</h2>
+
+      <h3 class="sub">Overfitting</h3>
+      <p class="lede">The model learns training data too well, including noise.</p>
+      <div class="bv-row"><span class="bv-label">Train Acc.</span><div class="bv-bar"><div class="bv-fill" style="width:92%"></div></div></div>
+      <div class="bv-row"><span class="bv-label">Test Acc.</span><div class="bv-bar"><div class="bv-fill" style="width:38%"></div></div></div>
+      <p class="lede"><strong>Fixes:</strong> more data, regularization, Random Forest, pruning, cross-validation.</p>
+
+      <h3 class="sub">Underfitting</h3>
+      <p class="lede">The model is too simple and fails to learn patterns.</p>
+      <div class="bv-row"><span class="bv-label">Train Acc.</span><div class="bv-bar"><div class="bv-fill" style="width:35%"></div></div></div>
+      <div class="bv-row"><span class="bv-label">Test Acc.</span><div class="bv-bar"><div class="bv-fill" style="width:30%"></div></div></div>
+      <p class="lede"><strong>Fixes:</strong> better features, a more complex model, more training.</p>
+
+      <h3 class="sub">Good fit</h3>
+      <div class="bv-row"><span class="bv-label">Train Acc.</span><div class="bv-bar"><div class="bv-fill" style="width:88%"></div></div></div>
+      <div class="bv-row"><span class="bv-label">Test Acc.</span><div class="bv-bar"><div class="bv-fill" style="width:85%"></div></div></div>
+      <p class="lede">Goal: low training error <em>and</em> low testing error.</p>
+
+      <h3 class="sub">Bias vs Variance</h3>
+      <p><strong>Bias</strong> — error from overly simple assumptions. High bias misses patterns → underfitting.</p>
+      <p><strong>Variance</strong> — error from being too sensitive to training data. High variance memorizes noise → overfitting.</p>
+      <table>
+        <tr><th>Model</th><th>Bias</th><th>Variance</th></tr>
+        <tr><td>Underfitting</td><td>High</td><td>Low</td></tr>
+        <tr><td>Overfitting</td><td>Low</td><td>High</td></tr>
+        <tr><td>Good model</td><td>Moderate/Low</td><td>Moderate/Low</td></tr>
+      </table>
+    </section>
+
+    <section class="note" id="s17" data-tab="17" data-title="Ensemble Learning">
+      <h2 class="note-title">Ensemble Learning</h2>
+      <p>Instead of relying on one model's guess, ensemble methods combine several models so their pooled prediction is more accurate and more stable than any single one. Three common flavours: <strong>Bagging</strong>, <strong>Boosting</strong>, and <strong>Stacking</strong>.</p>
+
+      <h3 class="sub">Bagging (Bootstrap Aggregating)</h3>
+      <p class="lede">Trains many copies of the <em>same</em> algorithm in parallel, each on a different random bootstrap sample (drawn with replacement) of the training data, then aggregates their outputs.</p>
+      <div class="flow">
+        <span class="step">Dataset</span><span class="arrow">→</span>
+        <span class="step">Bootstrap Samples</span><span class="arrow">→</span>
+        <span class="step">Train in Parallel</span><span class="arrow">→</span>
+        <span class="step">Vote / Average</span>
+      </div>
+      <div class="formula">
+        BaggingClassifier(base_estimator=DecisionTree, n_estimators=10)
+        <span class="desc">Classification → majority vote across estimators · Regression → average of outputs</span>
+      </div>
+      <p class="lede">Because each tree sees a slightly different slice of the data, their errors don't all point the same way — averaging them cancels out variance. Random Forest is this idea specialized to decision trees, with an extra layer of feature-level randomness.</p>
+
+      <h3 class="sub">Boosting (AdaBoost)</h3>
+      <p class="lede">Trains models <em>sequentially</em> instead of in parallel — each new model focuses on the examples the previous ones got wrong.</p>
+      <div class="flow">
+        <span class="step">Weak Learner 1</span><span class="arrow">→</span>
+        <span class="step">Reweight Errors</span><span class="arrow">→</span>
+        <span class="step">Weak Learner 2</span><span class="arrow">→</span>
+        <span class="step">...</span><span class="arrow">→</span>
+        <span class="step">Weighted Vote</span>
+      </div>
+      <p>AdaBoost starts every sample with equal weight, fits a shallow "weak learner" (often a decision stump — a tree of <code>max_depth=1</code>), then increases the weight of misclassified samples before fitting the next one. The final prediction is a weighted vote, where more accurate learners get more say.</p>
+      <div class="formula">
+        AdaBoostClassifier(base_estimator=Stump, n_estimators=50, learning_rate=1.0)
+        <span class="desc">Each stump only needs to do slightly better than random guessing</span>
+      </div>
+      <p class="lede">Where bagging reduces <strong>variance</strong> by averaging independent models, boosting reduces <strong>bias</strong> by chaining models that correct each other's mistakes.</p>
+
+      <h3 class="sub">Stacking (Stacked Generalization)</h3>
+      <p class="lede">Combines <em>different kinds</em> of models rather than many copies of one. Base learners (level-0) make predictions, and a meta-model (level-1) learns how to best combine those predictions.</p>
+      <div class="flow">
+        <span class="step">KNN</span><span class="arrow">→</span>
+        <span class="step">Predictions</span>
+      </div>
+      <div class="flow">
+        <span class="step">Naive Bayes</span><span class="arrow">→</span>
+        <span class="step">Predictions</span><span class="arrow">→</span>
+        <span class="step">Meta-Model (Logistic Regression)</span><span class="arrow">→</span>
+        <span class="step">Final Prediction</span>
+      </div>
+      <p class="lede">The meta-model treats the base learners' outputs as its own input features, learning which base model to trust more in which situations — a form of "learning to combine" rather than a fixed vote or average.</p>
+
+      <div class="pair">
+        <div class="card"><h4>Bagging &amp; Boosting</h4><ul><li>Same base algorithm, resampled or reweighted data</li><li>Bagging trains in parallel; boosting trains sequentially</li><li>Bagging fights variance; boosting fights bias</li></ul></div>
+        <div class="card"><h4>Stacking</h4><ul><li>Different algorithms as base learners</li><li>Needs a meta-model to combine outputs</li><li>More flexible, but more prone to overfitting without care (e.g. cross-validated base predictions)</li></ul></div>
+      </div>
+
+      <table>
+        <tr><th>Method</th><th>Training</th><th>Base Learners</th><th>Combines Via</th><th>Mainly Reduces</th></tr>
+        <tr><td>Bagging</td><td>Parallel</td><td>Same algorithm</td><td>Vote / Average</td><td>Variance</td></tr>
+        <tr><td>Boosting</td><td>Sequential</td><td>Same algorithm (weak)</td><td>Weighted vote</td><td>Bias</td></tr>
+        <tr><td>Stacking</td><td>Parallel (base) + meta</td><td>Different algorithms</td><td>Learned meta-model</td><td>Both, if base models are diverse</td></tr>
+      </table>
+
+      <div class="callout">All three are ways of trading a single model's blind spots for the combined judgment of several — the same instinct behind Random Forest, which is really bagging applied to decision trees.</div>
+    </section>
+
+    <section class="note" id="s18" data-tab="18" data-title="Quick Revision">
+      <h2 class="note-title">Quick Revision Table</h2>
+      <table>
+        <tr><th>Algorithm</th><th>Learning Type</th><th>Problem Type</th><th>Output</th></tr>
+        <tr><td>Linear Regression</td><td>Supervised</td><td>Regression</td><td>Continuous value</td></tr>
+        <tr><td>Logistic Regression</td><td>Supervised</td><td>Classification</td><td>Class</td></tr>
+        <tr><td>Decision Tree</td><td>Supervised</td><td>Regression &amp; Classification</td><td>Class / Value</td></tr>
+        <tr><td>Random Forest</td><td>Supervised</td><td>Regression &amp; Classification</td><td>Class / Value</td></tr>
+        <tr><td>KNN</td><td>Supervised</td><td>Classification (+ regression variant)</td><td>Class</td></tr>
+        <tr><td>SVM</td><td>Supervised</td><td>Classification (+ regression variant)</td><td>Class</td></tr>
+        <tr><td>Naive Bayes</td><td>Supervised</td><td>Classification</td><td>Class</td></tr>
+        <tr><td>K-Means</td><td>Unsupervised</td><td>Clustering</td><td>Cluster label</td></tr>
+        <tr><td>Bagging</td><td>Supervised</td><td>Regression &amp; Classification</td><td>Class / Value</td></tr>
+        <tr><td>Boosting (AdaBoost)</td><td>Supervised</td><td>Regression &amp; Classification</td><td>Class / Value</td></tr>
+        <tr><td>Stacking</td><td>Supervised</td><td>Regression &amp; Classification</td><td>Class / Value</td></tr>
+      </table>
+
+      <footer class="page-end">Machine Learning Field Notes · compiled reference for study &amp; revision</footer>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Build TOC from sections
+  const sections = document.querySelectorAll('section.note');
+  const tocList = document.getElementById('toc');
+  sections.forEach(sec => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + sec.id;
+    a.innerHTML = '<span class="tab-num">' + sec.dataset.tab + '</span>' + sec.dataset.title;
+    a.dataset.target = sec.id;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  // Active link highlighting via IntersectionObserver
+  const links = document.querySelectorAll('#toc a');
+  const map = {};
+  links.forEach(l => map[l.dataset.target] = l);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const link = map[entry.target.id];
+      if (!link) return;
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(sec => observer.observe(sec));
+</script>
+</body>
+</html>
